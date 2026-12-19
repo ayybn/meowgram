@@ -202,6 +202,7 @@ class MeowgramApp(App):
                           foreground_color=TEXT, hint_text_color=MUTED)
         body.add_widget(self.admin_password)
         body.add_widget(self.button("Continue", self.admin_auth_notice, True))
+        body.add_widget(self.button("Preview owner console", self.show_admin_panel_preview))
         body.add_widget(self.button("Back", self.show_profile))
         self.navigation("profile")
 
