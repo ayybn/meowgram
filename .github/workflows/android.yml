@@ -12,9 +12,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Build APK with Buildozer
-        uses: docker://ghcr.io/kivy/buildozer:latest
-        with:
-          args: android debug
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/home/user/hostcwd" \
+            -w /home/user/hostcwd \
+            --entrypoint /bin/bash \
+            ghcr.io/kivy/buildozer:latest -lc '
+              set -e
+              buildozer android debug || {
+                SDK="$HOME/.buildozer/android/platform/android-sdk"
+                SDKMANAGER="$(find "$SDK" -name sdkmanager -type f | head -n 1)"
+                test -n "$SDKMANAGER"
+                yes | "$SDKMANAGER" --sdk_root="$SDK" "build-tools;35.0.0"
+                buildozer android debug
+              }
+            '
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
