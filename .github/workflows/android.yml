@@ -1,0 +1,23 @@
+name: Build Meowgram APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build APK with Buildozer
+        uses: docker://ghcr.io/kivy/buildozer:latest
+        with:
+          args: android debug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowgram-debug-apk
+          path: bin/*.apk
+          if-no-files-found: error
