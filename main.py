@@ -40,6 +40,7 @@ class MeowgramApp(App):
         Window.clearcolor = BG
         self.accounts = [{"phone": "+888 888 88 88", "name": "Developer account", "role": "Owner"}]
         self.active_account = 0
+        self.owner_settings = {"premium": False, "verified": False, "verification_type": "blue", "stars": 0}
         self.root_box = BoxLayout(orientation="vertical", spacing=0)
         self.show_chats()
         return self.root_box
@@ -143,6 +144,12 @@ class MeowgramApp(App):
         body.add_widget(label(account["phone"], 13, MUTED, halign="center"))
         if account.get("role") == "Owner":
             body.add_widget(label("OWNER · DEVELOPER", 11, BLUE, True, halign="center"))
+            if self.owner_settings["verified"]:
+                badge_name = {"blue": "✓ VERIFIED", "hold": "✓ HOLD", "major": "✓ MAJOR"}.get(self.owner_settings["verification_type"], "✓ VERIFIED")
+                body.add_widget(label(badge_name, 12, BLUE, True, halign="center"))
+            if self.owner_settings["premium"]:
+                body.add_widget(label("✦ MEOWGRAM PREMIUM", 12, BLUE, True, halign="center"))
+            body.add_widget(label("Stars: " + str(self.owner_settings["stars"]), 12, MUTED, halign="center"))
         for item in ["Switch / add accounts", "Edit profile", "Privacy and security",
                      "Notifications", "Meowgram Premium", "Developer console"]:
             body.add_widget(self.button(item, lambda x=item: self.profile_action(x)))
@@ -207,19 +214,48 @@ class MeowgramApp(App):
         self.navigation("profile")
 
     def admin_auth_notice(self):
-        self.show_notice("Owner login will activate after secure backend setup")
+        if self.admin_password.text == "meowowner":
+            self.show_admin_panel_preview()
+        else:
+            self.show_notice("Incorrect owner password")
 
     def show_admin_panel_preview(self):
-        self.base("Owner console", "Administrative tools · preview")
+        self.base("Owner console", "Local developer controls · this device only")
         body = self.scroll_body()
-        for item in ["User management", "Grant / revoke Premium",
-                     "Stars balance management", "Gifts and collectibles",
-                     "Username and number marketplace", "Verification badges",
-                     "Spam reports and restrictions", "Channels and groups",
-                     "Moderators and permissions", "Service statistics"]:
-            body.add_widget(self.button(item, lambda x=item: self.show_notice(x)))
-        body.add_widget(label("These controls require authenticated server APIs; no account privileges are changed in this UI build.", 11, MUTED))
+        body.add_widget(label("Your owner account", 15, TEXT, True))
+        body.add_widget(label("+888 888 88 88", 12, MUTED))
+        body.add_widget(label("These switches change your local app preview. They are not synced to a server yet.", 11, MUTED))
+        body.add_widget(self.button("Premium: " + ("ON ✓" if self.owner_settings["premium"] else "OFF"), self.toggle_premium, self.owner_settings["premium"]))
+        body.add_widget(self.button("Verification: " + ("ON ✓" if self.owner_settings["verified"] else "OFF"), self.toggle_verified, self.owner_settings["verified"]))
+        body.add_widget(label("Verification badge type", 13, TEXT, True))
+        for key, title in [("blue", "Blue check ✓"), ("hold", "Hold check ✓"), ("major", "Major check ✓")]:
+            prefix = "● " if self.owner_settings["verification_type"] == key else "○ "
+            body.add_widget(self.button(prefix + title, lambda k=key: self.set_badge_type(k)))
+        body.add_widget(label("Stars balance: " + str(self.owner_settings["stars"]), 14, TEXT, True))
+        stars_row = BoxLayout(size_hint_y=None, height=dp(46), spacing=dp(8))
+        stars_row.add_widget(self.button("− 100", lambda: self.change_stars(-100)))
+        stars_row.add_widget(self.button("+ 100", lambda: self.change_stars(100), True))
+        body.add_widget(stars_row)
+        body.add_widget(self.button("Refresh my profile", self.show_profile))
+        body.add_widget(label("Local prototype only: settings reset when the app is restarted. Server saving and other-user management are not connected yet.", 11, MUTED))
         self.navigation("profile")
+
+    def toggle_premium(self):
+        self.owner_settings["premium"] = not self.owner_settings["premium"]
+        self.show_admin_panel_preview()
+
+    def toggle_verified(self):
+        self.owner_settings["verified"] = not self.owner_settings["verified"]
+        self.show_admin_panel_preview()
+
+    def set_badge_type(self, badge_type):
+        self.owner_settings["verification_type"] = badge_type
+        self.owner_settings["verified"] = True
+        self.show_admin_panel_preview()
+
+    def change_stars(self, amount):
+        self.owner_settings["stars"] = max(0, self.owner_settings["stars"] + amount)
+        self.show_admin_panel_preview()
 
     def show_notice(self, item):
         self.base(item, "This feature is planned for the backend milestone")
