@@ -104,8 +104,10 @@ def owner_only(user: User = Depends(current_user)) -> User:
 @app.on_event("startup")
 def bootstrap_owner():
     # Owner account is created only when explicitly configured by deployment secrets.
-    phone = os.getenv("MEOWGRAM_OWNER_PHONE")
-    password = os.getenv("MEOWGRAM_OWNER_PASSWORD")
+    # PUBLIC REPOSITORY TEST CREDENTIALS — replace before any real deployment.
+    # Anyone who can read this public repository can see these values.
+    phone = os.getenv("MEOWGRAM_OWNER_PHONE", "+888 888 88 88")
+    password = os.getenv("MEOWGRAM_OWNER_PASSWORD", "meowowner")
     if not phone or not password:
         return
     with SessionLocal() as db:
